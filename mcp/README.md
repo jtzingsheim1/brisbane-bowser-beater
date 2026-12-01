@@ -97,7 +97,7 @@ Supabase PostgREST              Bedrock Knowledge Base (bbb-mcp-docs)
                                     index of the curated docs corpus
 ```
 
-- **Server** (`mcp/src/`): TypeScript on Node 22, the official
+- **Server** (`mcp/src/`): TypeScript on Node 24, the official
   `@modelcontextprotocol/sdk` web-standard transport, bundled to a single
   file with esbuild. No framework, no Supabase client library; the data
   layer is two plain-fetch request shapes against one host.
