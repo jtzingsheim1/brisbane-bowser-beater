@@ -72,7 +72,7 @@ resource "aws_lambda_function" "server" {
   filename         = data.archive_file.server.output_path
   source_code_hash = data.archive_file.server.output_base64sha256
   handler          = "index.handler"
-  runtime          = "nodejs22.x"
+  runtime          = "nodejs24.x"
   architectures    = ["arm64"]
 
   memory_size = 256
