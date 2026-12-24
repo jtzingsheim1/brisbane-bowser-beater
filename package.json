@@ -17,8 +17,8 @@
     "dev:fresh": "node --env-file=.env.local scripts/touch-freshness.mjs --force && next dev"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.125",
-    "@ai-sdk/react": "^4.0.211",
+    "@ai-sdk/anthropic": "^4.0.126",
+    "@ai-sdk/react": "^4.0.212",
     "@supabase/supabase-js": "^2.120.1",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
