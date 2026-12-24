@@ -5,7 +5,9 @@
 # are then gated by the CI workflow (lint/test/build), so a bump only merges if
 # it stays green.
 #
-# Two ecosystems: npm (the Next.js app) and the GitHub Actions we pin by version.
+# The app's npm packages and the GitHub Actions update monthly. Merge something
+# at least every 60 days: GitHub disables scheduled workflows in a public repo
+# after 60 days without activity, which would stop the price ingest.
 # The offline Python in /analysis runs rarely off its own venv — intentionally
 # left out to avoid noise.
 
@@ -14,7 +16,7 @@ updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       # Majors of these pairs must land together: @vitest/coverage-v8 pins
@@ -43,20 +45,22 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       actions:
         patterns:
           - "*"
 
   # MCP subproject (mcp/ + infra/): its own npm tree, plus the pinned
-  # Terraform providers. Same weekly cadence and grouping philosophy; the
-  # CI `mcp` job gates these PRs (typecheck/tests/bundle + tf validate).
+  # Terraform providers. A limit of 0 turns off routine version updates; npm
+  # security updates still open PRs, gated by the CI `mcp` job. To resume
+  # (infra/BOOTSTRAP.md, "Taking the stack offline and bringing it back"),
+  # set the limits to 5.
   - package-ecosystem: npm
     directory: "/mcp"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     # @types/node tracks the Lambda runtime major (runtime in infra/lambda.tf),
     # so types never offer APIs the runtime lacks. Move both together.
     ignore:
@@ -72,3 +76,4 @@ updates:
     directory: "/infra"
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0

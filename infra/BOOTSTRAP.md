@@ -1373,7 +1373,7 @@ All of this is in the repo:
    > reviewer to `aws`: every run then waits for an approval.
 3. **Protect `main`.** Settings, **Branches** (or **Rules**), a rule for
    `main`: require a pull request before merging (0 approvals, so a
-   single maintainer and the weekly dependency session can still merge),
+   single maintainer and the dependency session can still merge),
    and do not allow administrators to bypass it. Both environments trust
    whatever is on `main`, so this is what keeps a direct push from
    deploying.
@@ -1915,6 +1915,55 @@ Terraform's refresh needs), which is why the deploy workflow never prints
 or uploads the plan. A leaked key spends that key's monthly quota and
 nothing more; rotate it as above.
 
+## Taking the stack offline and bringing it back
+
+A reversible pause: Terraform's resources go, the hand-made ones stay. For a
+permanent exit use "Decommissioning" below instead.
+
+**Offline** (done on the live account 2026-12-24):
+
+1. If the backstop has fired, reset it first ("If the backstop ever fires").
+2. Disable the **Sync docs corpus** workflow, then run **Deploy MCP stack**
+   on `main` with `destroy` and approve it.
+3. Disable **Deploy MCP stack**.
+4. Delete the OIDC provider in CloudShell. The three GitHub Actions roles
+   stay, but nothing can assume them:
+
+   ```bash
+   ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+   aws iam delete-open-id-connect-provider --open-id-connect-provider-arn \
+     "arn:aws:iam::${ACCOUNT_ID}:oidc-provider/token.actions.githubusercontent.com"
+   ```
+
+If the destroy fails, dispatch `destroy` again, not the `apply` that the
+`mcp-deploy` issue suggests: `apply` would rebuild the stack. If a killed run
+left the state locked, first check that no run is active, then delete
+`bbb-mcp/terraform.tfstate.tflock` from the state bucket.
+
+**Bringing it back:**
+
+1. Check that Bedrock still offers the two models in `infra/rag.tf`, and
+   Lambda the runtime in `infra/lambda.tf`. To change a model, edit
+   `infra/rag.tf` and section 3a together and merge first.
+2. Re-paste Step 3 with `ALERT_EMAIL` and `BACKSTOP_LIMIT_USD` set. It
+   recreates the OIDC provider; "Backstop SKIPPED" is expected here. If the
+   AWS account no longer exists, start from Step 1 instead, request model
+   access again ("Update for the docs Q&A (RAG) stack" step 2), and update
+   every repository variable that contains the account id.
+3. Enable **Deploy MCP stack**, run it on `main` with `apply`, and approve
+   it. On a new account its smoke test fails, because the backstop does not
+   exist until the next step; a new hostname that does not resolve yet can
+   also fail it. The stack is up either way, so carry on.
+4. Re-paste Step 3 with the same two values, to refresh the backstop and
+   print the new knowledge-base ids. Set `MCP_KB_ID` and
+   `MCP_DATA_SOURCE_ID` to them.
+5. Enable **Sync docs corpus** and run it once (a failed smoke test skips
+   ingestion). If the smoke test failed, run `apply` again to confirm it
+   passes, which also closes the issue it opened.
+6. Retrieve the new API keys (section above). Replace the offline notes in
+   `README.md`, `mcp/README.md` and `CLAUDE.md`, with the new URL in the
+   first two, and restore the limits in `.github/dependabot.yml`.
+
 ## Decommissioning (for reference, not now)
 
 The deployed stack is one Terraform root module; the hand-made resources
@@ -1931,7 +1980,8 @@ in this order:
    backstop ever fires" above, and check it prints no `FAILED` line.
    Steps 3 and 4 below also detach before deleting, so a missed step 1
    cannot leave them stuck.
-2. **Destroy the stack.** Run the deploy workflow in destroy mode, which
+2. **Destroy the stack** (skip if it is already offline, see the section
+   above). Run the deploy workflow in destroy mode, which
    always runs on the gated path (one approval on `aws-gated`). It
    removes the Lambda, API, keys, logs, the knowledge base, the vector
    store and the corpus bucket.

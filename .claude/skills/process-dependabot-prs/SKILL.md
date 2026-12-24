@@ -107,6 +107,8 @@ deploys to AWS on merge, and the report confirms it:
 
 - DEPLOYED: one line with the SHA.
 - NOTHING_TO_DEPLOY: one line.
+- DEPLOYS_DISABLED: one line; the MCP stack is offline (`infra/BOOTSTRAP.md`,
+  "Taking the stack offline and bringing it back"), so nothing needs doing.
 - FAILED: retry once by dispatching `apply` on main (GitHub MCP
   `actions_run_trigger`: `run_workflow`, `mcp-deploy.yml`, ref `main`, inputs
   `{action: apply}`), never by re-running the old run, which would deploy

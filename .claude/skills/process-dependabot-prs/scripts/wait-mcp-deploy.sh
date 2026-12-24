@@ -9,6 +9,7 @@
 #   5 NOTHING_TO_DEPLOY          no merge since <since> touched the paths
 #   6 AWAITING_APPROVAL <url>    a run waits on the aws-gated environment, which
 #                                also blocks every later run in the group
+#   7 DEPLOYS_DISABLED           the workflow is disabled, so merges start no run
 #   3 FAILED <url>               the newest run for that commit or later failed
 #   1 TIMEOUT                    no outcome within MAX_SECONDS
 #   2 bad argument, git or GitHub API error (message printed)
@@ -19,9 +20,9 @@
 # a plan or destroy after it does (a destroy shares the deploy group and can
 # cancel it, and the deploy did not happen).
 #
-# API budget: one GitHub call per poll (the workflow's newest runs on main),
-# polling every POLL_SECONDS (at least 60), so at most 40 calls over the full
-# 40-minute wait. Run git fetch first: the commit search is local.
+# API budget: one GitHub call for the workflow's state, then one per poll (its
+# newest runs on main) every POLL_SECONDS (at least 60), so at most 41 calls
+# over the full 40-minute wait. Run git fetch first: the commit search is local.
 set -u
 [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: wait-mcp-deploy.sh <since> [main-sha]"; exit 2; }
 SINCE=$1
@@ -38,6 +39,11 @@ MAIN=$(git rev-parse --verify -q "${2:-origin/main}^{commit}") || { echo "wait-m
 TARGET=$(git log -1 --first-parent --format=%H --since="$SINCE" "$MAIN" -- "${PATHS[@]}") \
   || { echo "wait-mcp-deploy: git log failed"; exit 2; }
 [ -n "$TARGET" ] || { echo "NOTHING_TO_DEPLOY"; exit 5; }
+
+if gh_get "actions/workflows/$WORKFLOW"; then
+  state=$(python3 -c 'import json, sys; print(json.load(sys.stdin).get("state", ""))' <<<"$BODY")
+  case "$state" in disabled_*) echo "DEPLOYS_DISABLED"; exit 7 ;; esac
+fi
 
 # is_after SHA: SHA is TARGET or a descendant of it. Fetches main once when a
 # run names a commit pushed after the last fetch.
