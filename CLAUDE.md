@@ -345,6 +345,10 @@ Two carve-outs: operator runbooks (`infra/BOOTSTRAP.md`) keep their "already don
 A cleanly bounded subproject serving BBB's public forecast data to AI clients
 over MCP (streamable HTTP). Framed everywhere as a natural extension of BBB.
 
+- Taken offline 2026-12-24: the stack was destroyed, both MCP workflows
+  disabled and the AWS OIDC provider deleted. The rest of this section
+  describes the design as it runs when deployed. Bring-back:
+  `infra/BOOTSTRAP.md`, "Taking the stack offline and bringing it back".
 - `mcp/` -- TypeScript Lambda, own `package.json`/lockfile, five read-only
   tools: three over public forecast data (`get_forecast`,
   `get_recent_history`, `get_cycle_model`; plain-fetch Supabase anon reads,

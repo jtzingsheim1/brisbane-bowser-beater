@@ -153,9 +153,9 @@ TypeScript; the Python analysis never runs on the server.
 
 ### MCP server
 
-The same public forecast data is also served to AI clients through a small
-read-only **[MCP server](mcp/README.md)** (`mcp/` + `infra/`): an AWS
-Lambda behind an auth-gated API Gateway endpoint, defined as a single
+The repo also includes a small read-only **[MCP server](mcp/README.md)**
+(`mcp/` + `infra/`) that serves the same public forecast data to AI clients:
+an AWS Lambda behind an auth-gated API Gateway endpoint, defined as a single
 Terraform stack and deployed exclusively via GitHub Actions OIDC, so no
 long-lived AWS credentials exist anywhere. Five tools.
 
@@ -186,18 +186,10 @@ cannot touch IAM or the gateway; anything else waits for one human approval. Des
 [`docs/mcp-rag-design.md`](docs/mcp-rag-design.md); the full security posture
 is in [`mcp/README.md`](mcp/README.md).
 
-**Try it.** The endpoint is public; calls need an API key, available on
-request. With one, point any MCP client at it:
-
-```bash
-claude mcp add --transport http bbb https://13op7uo7ch.execute-api.ap-southeast-2.amazonaws.com/prod/mcp \
-  --header "x-api-key: <key>"
-```
-
-Then ask your assistant something like *"using the bbb tools, where is
-Brisbane in its fuel price cycle right now?"* or *"ask the bbb docs how the
-forecast handles uncertainty"*. Without a key the endpoint returns 403, so
-the URL alone is safe to publish. Get in touch if you would like a key.
+The hosted endpoint was taken offline in December 2026 to reduce attack
+surface and maintenance. It can be redeployed from this repo:
+[`infra/BOOTSTRAP.md`](infra/BOOTSTRAP.md), "Taking the stack offline and
+bringing it back".
 
 ### Cost & operational safety
 

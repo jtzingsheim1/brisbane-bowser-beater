@@ -36,25 +36,23 @@ the project's language discipline over every corpus file.
 
 ## Connecting
 
+The hosted endpoint was taken offline in December 2026 to reduce attack
+surface and maintenance. Redeploying it is covered in
+[`infra/BOOTSTRAP.md`](../infra/BOOTSTRAP.md), "Taking the stack offline and
+bringing it back"; the deploy prints the URL as the `mcp_endpoint` output.
+
 The endpoint uses the MCP streamable HTTP transport (stateless) and requires
-an API key in the `x-api-key` header:
-
-```
-https://13op7uo7ch.execute-api.ap-southeast-2.amazonaws.com/prod/mcp
-```
-
-The URL is public because it is useless without a key: an unauthenticated
-call returns 403 at the gateway, before any Lambda runs. Keys are available
-on request; get in touch if you would like one. A key is issued on the
-condition that the live-price data it returns is not republished (see "Data
-and attribution" below). Each key is metered
-separately, so one key running out of quota never affects another, and any
-key can be rotated without disturbing the rest.
+an API key in the `x-api-key` header. An unauthenticated call returns 403 at
+the gateway, before any Lambda runs. A key is issued on the condition that
+the live-price data it returns is not republished (see "Data and
+attribution" below). Each key is metered separately, so one key running out
+of quota never affects another, and any key can be rotated without
+disturbing the rest.
 
 Claude Code:
 
 ```bash
-claude mcp add --transport http bbb https://13op7uo7ch.execute-api.ap-southeast-2.amazonaws.com/prod/mcp \
+claude mcp add --transport http bbb "<mcp_endpoint>" \
   --header "x-api-key: <key>"
 ```
 
@@ -62,7 +60,7 @@ Any other MCP client: point it at the same URL with the same header. Simple
 requests work with plain curl too:
 
 ```bash
-curl -s https://13op7uo7ch.execute-api.ap-southeast-2.amazonaws.com/prod/mcp \
+curl -s "<mcp_endpoint>" \
   -H "x-api-key: <key>" \
   -H "content-type: application/json" \
   -H "accept: application/json, text/event-stream" \
