@@ -17,9 +17,9 @@
     "dev:fresh": "node --env-file=.env.local scripts/touch-freshness.mjs --force && next dev"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.126",
-    "@ai-sdk/react": "^4.0.212",
-    "@supabase/supabase-js": "^2.120.1",
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/react": "^4.0.218",
+    "@supabase/supabase-js": "^2.121.0",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "ai": "^7.0.16",
@@ -43,7 +43,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^6",
     "vitest": "^5.0.0"
   }
